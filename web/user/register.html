@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - WasteWatch</title>
+    <link rel="stylesheet" href="auth.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="auth-left-content">
+                <div class="logo">
+                    <span class="logo-icon">🗑️</span>
+                    <span class="logo-text">WasteWatch</span>
+                </div>
+                <h1>Join WasteWatch</h1>
+                <p>Create your account and start tracking garbage trucks in your area.</p>
+                <div class="features-list">
+                    <div class="feature-item">
+                        <span class="feature-icon">✓</span>
+                        <span>Free forever</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✓</span>
+                        <span>Instant notifications</span>
+                    </div>
+                    <div class="feature-item">
+                        <span class="feature-icon">✓</span>
+                        <span>Real-time tracking</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form-container">
+                <div class="back-link">
+                    <a href="index.html">← Back to Home</a>
+                </div>
+                <div class="auth-header">
+                    <h2>Create Account</h2>
+                    <p>Fill in your details to get started</p>
+                </div>
+                <form id="register-form" class="auth-form">
+                    <div class="form-group">
+                        <input type="text" id="full_name" required>
+                        <label for="full_name">Full Name</label>
+                        <div class="error-message" id="full_name-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="username" required>
+                        <label for="username">Username</label>
+                        <div class="error-message" id="username-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" required>
+                        <label for="email">Email Address</label>
+                        <div class="error-message" id="email-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="phone" required>
+                        <label for="phone">Phone Number</label>
+                        <div class="error-message" id="phone-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="address" required>
+                        <label for="address">Home Address</label>
+                        <div class="error-message" id="address-error"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="text" id="latitude" step="any">
+                            <label for="latitude">Latitude (Optional)</label>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="longitude" step="any">
+                            <label for="longitude">Longitude (Optional)</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="password" required>
+                        <label for="password">Password</label>
+                        <div class="password-toggle" onclick="togglePassword('password')">
+                            <span id="password-toggle-icon">👁️</span>
+                        </div>
+                        <div class="error-message" id="password-error"></div>
+                    </div>
+                    <div class="password-strength" id="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-bar-fill" id="strength-bar-fill"></div>
+                        </div>
+                        <div class="strength-text" id="strength-text"></div>
+                    </div>
+                    <div class="password-requirements" id="password-requirements">
+                        <div class="requirement" id="req-length">
+                            <span class="req-icon">○</span>
+                            <span>At least 8 characters</span>
+                        </div>
+                        <div class="requirement" id="req-uppercase">
+                            <span class="req-icon">○</span>
+                            <span>One uppercase letter</span>
+                        </div>
+                        <div class="requirement" id="req-lowercase">
+                            <span class="req-icon">○</span>
+                            <span>One lowercase letter</span>
+                        </div>
+                        <div class="requirement" id="req-number">
+                            <span class="req-icon">○</span>
+                            <span>One number</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="confirm_password" required>
+                        <label for="confirm_password">Confirm Password</label>
+                        <div class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <span id="confirm_password-toggle-icon">👁️</span>
+                        </div>
+                        <div class="error-message" id="confirm_password-error"></div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="terms" required>
+                            <span>I agree to the Terms and Conditions</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-submit">
+                        <span class="btn-text">Create Account</span>
+                        <span class="btn-loader"></span>
+                    </button>
+                    <div class="form-divider">
+                        <span>Already have an account?</span>
+                    </div>
+                    <a href="login.html" class="btn-secondary-link">Sign In</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <script src="register.js"></script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Dashboard - WasteWatch</title>
+    <link rel="stylesheet" href="truck.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🚛</span>
+                    <span class="logo-text">WasteWatch</span>
+                </div>
+                <div class="driver-badge">
+                    <span class="badge-icon">👷</span>
+                    <span class="badge-text">Driver</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="route">
+                    <span class="nav-icon">🗺️</span>
+                    <span class="nav-text">My Route</span>
+                </a>
+                <a href="#" class="nav-item" data-page="collections">
+                    <span class="nav-icon">✅</span>
+                    <span class="nav-text">Collections</span>
+                    <span class="collection-count" id="pending-count">0</span>
+                </a>
+                <a href="#" class="nav-item" data-page="history">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">History</span>
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">Reports</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+
+            <!-- Truck Status Card -->
+            <div class="truck-status-card">
+                <h3>Truck Status</h3>
+                <div class="status-item">
+                    <span class="status-label">Truck ID:</span>
+                    <span class="status-value" id="truck-id">T001</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Capacity:</span>
+                    <div class="capacity-container">
+                        <div class="capacity-bar">
+                            <div class="capacity-fill" id="capacity-fill" style="width: 0%"></div>
+                        </div>
+                        <span class="capacity-text" id="capacity-text">0%</span>
+                    </div>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Status:</span>
+                    <span class="status-badge active" id="truck-status">Active</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <span id="driver-initial">D</span>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="driver-name">Driver</div>
+                        <div class="user-role">Garbage Collector</div>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <span>🚪</span> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="page-title">My Route</h1>
+                    <p id="page-subtitle">Today's collection route</p>
+                </div>
+                <div class="header-right">
+                    <div class="shift-timer">
+                        <span class="timer-icon">⏱️</span>
+                        <span class="timer-text" id="shift-timer">00:00:00</span>
+                    </div>
+                    <button class="theme-toggle" id="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <button class="emergency-btn" id="emergency-btn">
+                        <span>🚨</span> SOS
+                    </button>
+                </div>
+            </header>
+
+            <!-- Route Page -->
+            <div class="page active" id="route-page">
+                <div class="page-content">
+                    <!-- Quick Stats -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📍</div>
+                            <div class="stat-details">
+                                <div class="stat-label">Total Stops</div>
+                                <div class="stat-value" id="total-stops">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-details">
+                                <div class="stat-label">Completed</div>
+                                <div class="stat-value" id="completed-stops">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-details">
+                                <div class="stat-label">Remaining</div>
+                                <div class="stat-value" id="remaining-stops">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📏</div>
+                            <div class="stat-details">
+                                <div class="stat-label">Distance Left</div>
+                                <div class="stat-value" id="distance-left">0 km</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Route Controls -->
+                    <div class="route-controls">
+                        <button class="btn-primary" id="start-route-btn">
+                            <span>▶️</span> Start Route
+                        </button>
+                        <button class="btn-secondary" id="pause-route-btn" disabled>
+                            <span>⏸️</span> Pause
+                        </button>
+                        <button class="btn-danger" id="end-route-btn" disabled>
+                            <span>⏹️</span> End Route
+                        </button>
+                    </div>
+
+                    <!-- Map Container -->
+                    <div class="map-card">
+                        <div class="map-header">
+                            <h3>Route Map</h3>
+                            <div class="map-controls">
+                                <button class="btn-icon" id="center-location">
+                                    <span>📍</span>
+                                </button>
+                                <button class="btn-icon" id="refresh-route">
+                                    <span>🔄</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="route-map" class="map-container"></div>
+                    </div>
+
+                    <!-- Next Stop Card -->
+                    <div class="next-stop-card" id="next-stop-card">
+                        <div class="next-stop-header">
+                            <h3>Next Stop</h3>
+                            <button class="btn-primary" id="navigate-btn">
+                                <span>🧭</span> Navigate
+                            </button>
+                        </div>
+                        <div class="next-stop-details" id="next-stop-details">
+                            <p class="no-stops">No upcoming stops</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collections Page -->
+            <div class="page" id="collections-page">
+                <div class="page-content">
+                    <div class="collections-header">
+                        <div class="filter-tabs">
+                            <button class="tab-btn active" data-filter="all">All</button>
+                            <button class="tab-btn" data-filter="pending">Pending</button>
+                            <button class="tab-btn" data-filter="completed">Completed</button>
+                            <button class="tab-btn" data-filter="skipped">Skipped</button>
+                        </div>
+                    </div>
+                    <div class="collections-list" id="collections-list">
+                        <!-- Collections will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div class="page" id="history-page">
+                <div class="page-content">
+                    <div class="filters-bar">
+                        <input type="date" id="history-date-from" class="filter-input">
+                        <input type="date" id="history-date-to" class="filter-input">
+                        <button class="btn-primary" id="apply-history-filters">Apply</button>
+                    </div>
+                    <div class="history-stats">
+                        <div class="history-stat">
+                            <div class="stat-number" id="total-collections">0</div>
+                            <div class="stat-label">Total Collections</div>
+                        </div>
+                        <div class="history-stat">
+                            <div class="stat-number" id="total-distance">0 km</div>
+                            <div class="stat-label">Distance Traveled</div>
+                        </div>
+                        <div class="history-stat">
+                            <div class="stat-number" id="total-hours">0 hrs</div>
+                            <div class="stat-label">Working Hours</div>
+                        </div>
+                    </div>
+                    <div id="history-container" class="history-container"></div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="reports-page">
+                <div class="page-content">
+                    <div class="report-form-card">
+                        <h3>Submit Report</h3>
+                        <form id="report-form">
+                            <div class="form-group">
+                                <label>Report Type</label>
+                                <select id="report-type" class="form-control">
+                                    <option value="">Select type</option>
+                                    <option value="issue">Issue/Problem</option>
+                                    <option value="hazard">Hazard</option>
+                                    <option value="missed">Missed Collection</option>
+                                    <option value="equipment">Equipment Issue</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <input type="text" id="report-location" class="form-control" placeholder="Enter location">
+                            </div>
+                            <div class="form-group">
+                                <label>Description</label>
+                                <textarea id="report-description" class="form-control" rows="4" placeholder="Describe the issue..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Photo (Optional)</label>
+                                <input type="file" id="report-photo" class="form-control" accept="image/*">
+                            </div>
+                            <button type="submit" class="btn-primary">Submit Report</button>
+                        </form>
+                    </div>
+
+                    <div class="submitted-reports">
+                        <h3>Recent Reports</h3>
+                        <div id="reports-list" class="reports-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="page-content">
+                    <div class="settings-card">
+                        <h3>Location Tracking</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-gps" checked>
+                                <span>Enable GPS Tracking</span>
+                            </label>
+                            <p class="setting-description">Allow the app to track your location during shifts</p>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="auto-checkin" checked>
+                                <span>Auto Check-in at Stops</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Notifications</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-notifications" checked>
+                                <span>Enable Notifications</span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="sound-alerts" checked>
+                                <span>Sound Alerts</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Appearance</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">Theme</label>
+                            <select id="theme-select" class="setting-select">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Truck Information</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">Truck ID</label>
+                            <input type="text" id="truck-id-setting" class="setting-input" readonly>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">License Plate</label>
+                            <input type="text" id="license-plate" class="setting-input" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Collection Modal -->
+    <div class="modal" id="collection-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Mark Collection</h3>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="collection-modal-body">
+                <!-- Modal content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="truck.js"></script>
+    <script src="truck_events.js"></script>
+    <script src="truckmap.js"></script>
+</body>
+</html>

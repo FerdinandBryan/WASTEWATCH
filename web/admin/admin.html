@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - WasteWatch</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">⚙️</span>
+                    <span class="logo-text">WasteWatch</span>
+                </div>
+                <div class="admin-badge">
+                    <span class="badge-icon">👑</span>
+                    <span class="badge-text">Admin</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="overview">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-page="track-trucks">
+                    <span class="nav-icon">🚛</span>
+                    <span class="nav-text">Track Trucks</span>
+                </a>
+                <a href="#" class="nav-item" data-page="collection-status">
+                    <span class="nav-icon">✅</span>
+                    <span class="nav-text">Collection Status</span>
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">Reports</span>
+                    <span class="alert-badge" id="report-count">0</span>
+                </a>
+                <a href="#" class="nav-item" data-page="users">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">User Management</span>
+                </a>
+                <a href="#" class="nav-item" data-page="routes">
+                    <span class="nav-icon">🗺️</span>
+                    <span class="nav-text">Route Management</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar admin">
+                        <span id="admin-initial">A</span>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="admin-name">Admin</div>
+                        <div class="user-role">System Administrator</div>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <span>🚪</span> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p id="page-subtitle">Monitor and manage waste collection operations</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <span class="date-icon">📅</span>
+                        <span class="date-text" id="current-date"></span>
+                    </div>
+                    <button class="theme-toggle" id="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <div class="notification-bell" id="notification-bell">
+                        <span class="bell-icon">🔔</span>
+                        <span class="bell-badge" id="bell-badge">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Page -->
+            <div class="page active" id="overview-page">
+                <div class="page-content">
+                    <!-- Key Metrics -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-icon trucks">🚛</div>
+                            <div class="metric-details">
+                                <div class="metric-value" id="total-trucks">0</div>
+                                <div class="metric-label">Total Trucks</div>
+                                <div class="metric-change positive">+2 this week</div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon active">✅</div>
+                            <div class="metric-details">
+                                <div class="metric-value" id="active-collections">0</div>
+                                <div class="metric-label">Active Collections</div>
+                                <div class="metric-change">In progress</div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon users">👥</div>
+                            <div class="metric-details">
+                                <div class="metric-value" id="total-users">0</div>
+                                <div class="metric-label">Registered Users</div>
+                                <div class="metric-change positive">+15 this month</div>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon completion">📈</div>
+                            <div class="metric-details">
+                                <div class="metric-value" id="completion-rate">0%</div>
+                                <div class="metric-label">Completion Rate</div>
+                                <div class="metric-change positive">+5% from last week</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Collection Trends</h3>
+                                <select class="chart-filter">
+                                    <option value="week">This Week</option>
+                                    <option value="month">This Month</option>
+                                    <option value="year">This Year</option>
+                                </select>
+                            </div>
+                            <div class="chart-container" id="collection-chart">
+                                <!-- Chart will be rendered here -->
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Truck Performance</h3>
+                                <select class="chart-filter">
+                                    <option value="today">Today</option>
+                                    <option value="week">This Week</option>
+                                </select>
+                            </div>
+                            <div class="chart-container" id="performance-chart">
+                                <!-- Chart will be rendered here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="activity-section">
+                        <div class="section-header">
+                            <h3>Recent Activity</h3>
+                            <button class="btn-secondary" id="view-all-activity">View All</button>
+                        </div>
+                        <div class="activity-list" id="activity-list">
+                            <!-- Activities will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Track Trucks Page -->
+            <div class="page" id="track-trucks-page">
+                <div class="page-content">
+                    <div class="map-controls-bar">
+                        <div class="control-group">
+                            <button class="btn-primary" id="refresh-trucks">
+                                <span>🔄</span> Refresh
+                            </button>
+                            <button class="btn-secondary" id="center-all-trucks">
+                                <span>📍</span> Center All
+                            </button>
+                        </div>
+                        <div class="truck-filters">
+                            <button class="filter-btn active" data-status="all">All Trucks</button>
+                            <button class="filter-btn" data-status="active">Active</button>
+                            <button class="filter-btn" data-status="idle">Idle</button>
+                            <button class="filter-btn" data-status="offline">Offline</button>
+                        </div>
+                    </div>
+
+                    <div class="map-card">
+                        <div id="admin-map" class="map-container"></div>
+                    </div>
+
+                    <div class="trucks-grid" id="trucks-grid">
+                        <!-- Truck cards will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collection Status Page -->
+            <div class="page" id="collection-status-page">
+                <div class="page-content">
+                    <div class="status-filters">
+                        <button class="status-filter-btn active" data-filter="all">All</button>
+                        <button class="status-filter-btn" data-filter="completed">Completed</button>
+                        <button class="status-filter-btn" data-filter="pending">Pending</button>
+                        <button class="status-filter-btn" data-filter="missed">Missed</button>
+                    </div>
+
+                    <div class="collections-table-card">
+                        <table class="collections-table" id="collections-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Truck ID</th>
+                                    <th>Driver</th>
+                                    <th>Route</th>
+                                    <th>Completed</th>
+                                    <th>Pending</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="collections-tbody">
+                                <!-- Rows will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="reports-page">
+                <div class="page-content">
+                    <div class="reports-header">
+                        <button class="btn-primary" id="generate-report">
+                            <span>📄</span> Generate Report
+                        </button>
+                        <div class="report-filters">
+                            <input type="date" id="report-date-from" class="filter-input">
+                            <input type="date" id="report-date-to" class="filter-input">
+                            <button class="btn-secondary" id="filter-reports">Filter</button>
+                        </div>
+                    </div>
+
+                    <div class="reports-grid" id="reports-grid">
+                        <!-- Report cards will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management Page -->
+            <div class="page" id="users-page">
+                <div class="page-content">
+                    <div class="users-header">
+                        <button class="btn-primary" id="add-user-btn">
+                            <span>➕</span> Add User
+                        </button>
+                        <div class="search-box">
+                            <input type="text" id="user-search" placeholder="Search users...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                    </div>
+
+                    <div class="users-table-card">
+                        <table class="users-table" id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody">
+                                <!-- Rows will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Route Management Page -->
+            <div class="page" id="routes-page">
+                <div class="page-content">
+                    <div class="routes-header">
+                        <button class="btn-primary" id="create-route-btn">
+                            <span>➕</span> Create Route
+                        </button>
+                        <select class="route-select" id="route-filter">
+                            <option value="all">All Routes</option>
+                            <option value="active">Active Routes</option>
+                            <option value="inactive">Inactive Routes</option>
+                        </select>
+                    </div>
+
+                    <div class="routes-grid" id="routes-grid">
+                        <!-- Route cards will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="page-content">
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>System Settings</h3>
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="auto-assign-routes" checked>
+                                    <span>Auto-assign Routes</span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="send-notifications" checked>
+                                    <span>Send User Notifications</span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Collection Frequency</label>
+                                <select class="setting-select">
+                                    <option value="daily">Daily</option>
+                                    <option value="alternate">Alternate Days</option>
+                                    <option value="weekly">Weekly</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Notification Settings</h3>
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="email-alerts" checked>
+                                    <span>Email Alerts</span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="sms-alerts">
+                                    <span>SMS Alerts</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Appearance</h3>
+                            <div class="setting-item">
+                                <label class="setting-label">Theme</label>
+                                <select id="theme-select" class="setting-select">
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                    <option value="auto">Auto</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="add-user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="modal-close" id="close-user-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-user-form">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" class="form-control" id="user-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="user-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select class="form-control" id="user-role" required>
+                            <option value="">Select Role</option>
+                            <option value="user">User/Resident</option>
+                            <option value="truck_driver">Truck Driver</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="user-password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Add User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

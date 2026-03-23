@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - WasteWatch</title>
+    <link rel="stylesheet" href="user.css">
+    <link rel="stylesheet" href="../truck/trucks.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🗑️</span>
+                    <span class="logo-text">WasteWatch</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="tracking">
+                    <span class="nav-icon">📍</span>
+                    <span class="nav-text">Live Tracking</span>
+                </a>
+                <a href="#" class="nav-item" data-page="history">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Collection History</span>
+                </a>
+                <a href="#" class="nav-item" data-page="notifications">
+                    <span class="nav-icon">🔔</span>
+                    <span class="nav-text">Notifications</span>
+                    <span class="notification-count" id="notif-count">0</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <span id="user-initial">U</span>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="user-name">User</div>
+                        <div class="user-role">Resident</div>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <span>🚪</span> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1 id="page-title">Live Tracking</h1>
+                    <p id="page-subtitle">Track garbage trucks in real-time</p>
+                </div>
+                <div class="header-right">
+                    <button class="theme-toggle" id="theme-toggle">
+                        <span class="theme-icon">🌙</span>
+                    </button>
+                    <div class="notification-bell" id="notification-bell">
+                        <span class="bell-icon">🔔</span>
+                        <span class="bell-badge" id="bell-badge">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tracking Page -->
+            <div class="page active" id="tracking-page">
+                <div class="page-content">
+                    <!-- Alert Banner -->
+                    <div class="alert-banner" id="proximity-alert" style="display: none;">
+                        <div class="alert-icon">⚠️</div>
+                        <div class="alert-content">
+                            <strong>Garbage Truck Nearby!</strong>
+                            <p id="alert-message">A truck is approaching your location</p>
+                        </div>
+                        <button class="alert-close" onclick="closeAlert()">×</button>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">⏱️</div>
+                            <div class="stat-details">
+                                <div class="stat-label">Est. Arrival</div>
+                                <div class="stat-value" id="eta">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Container -->
+                    <div class="map-card">
+                        <div class="map-header">
+                            <h3>Real-Time Map</h3>
+                            <button class="btn-refresh" id="refresh-map">
+                                <span class="refresh-icon">🔄</span>
+                                Refresh
+                            </button>
+                        </div>
+                        <div id="map" class="map-container"></div>
+                    </div>
+
+                    <!-- Truck List -->
+                    <div class="truck-list-card">
+                        <h3>Nearby Trucks</h3>
+                        <div id="truck-list" class="truck-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Page - MODIFIED WITH REPORT FEATURE -->
+            <div class="page" id="history-page">
+                <div class="page-content">
+                    <div class="filter-section">
+                        <div class="filter-row">
+                            <label>Show last:</label>
+                            <select id="days-filter" onchange="loadCollectionHistory()">
+                                <option value="7">7 days</option>
+                                <option value="14">14 days</option>
+                                <option value="30" selected>30 days</option>
+                                <option value="60">60 days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="history-container" class="history-container"></div>
+                </div>
+            </div>
+
+            <!-- Notifications Page -->
+            <div class="page" id="notifications-page">
+                <div class="page-content">
+                    <div class="notifications-header">
+                        <button class="btn-secondary" id="mark-all-read">Mark All Read</button>
+                    </div>
+                    <div id="notifications-container" class="notifications-container"></div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings-page">
+                <div class="page-content">
+                    <div class="settings-card">
+                        <h3>Notification Settings</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-notifications" checked>
+                                <span>Enable Notifications</span>
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">Proximity Alert Distance</label>
+                            <div class="input-group">
+                                <input type="number" id="alert-distance" value="30" min="10" max="100">
+                                <span class="input-suffix">meters</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <input type="checkbox" id="enable-sound" checked>
+                                <span>Sound Notifications</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Appearance</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">Theme</label>
+                            <select id="theme-select" class="setting-select">
+                                <option value="light">Light</option>
+                                <option value="dark">Dark</option>
+                                <option value="auto">Auto</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Location</h3>
+                        <div class="setting-item">
+                            <label class="setting-label">Home Address</label>
+                            <input type="text" id="home-address" class="setting-input" placeholder="Enter your address">
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-item">
+                                <label class="setting-label">Latitude</label>
+                                <input type="text" id="user-latitude" class="setting-input" placeholder="14.9167">
+                            </div>
+                            <div class="setting-item">
+                                <label class="setting-label">Longitude</label>
+                                <input type="text" id="user-longitude" class="setting-input" placeholder="121.0500">
+                            </div>
+                        </div>
+                        <button class="btn-primary" id="update-location">Update Location</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <h2>⚠️ Report Missed Collection</h2>
+            <form id="reportForm">
+                <div class="form-group">
+                    <label>Reason for Report *</label>
+                    <textarea id="reportDescription" required placeholder="Please describe why the garbage was not collected..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="reportPriority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeReportModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://127.0.0.1:8000/api';
+        let currentUser = null;
+        let selectedTrip = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is logged in
+            const userStr = localStorage.getItem('user');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            currentUser = JSON.parse(userStr);
+            
+            // Update user display
+            document.getElementById('user-name').textContent = currentUser.full_name || currentUser.username;
+            document.getElementById('user-initial').textContent = (currentUser.full_name || currentUser.username).charAt(0).toUpperCase();
+
+            // Setup navigation
+            setupNavigation();
+            
+            // Setup logout
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                window.location.href = 'login.html';
+            });
+        });
+
+        // Setup Navigation
+        function setupNavigation() {
+            document.querySelectorAll('.nav-item').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+
+                    // Update active nav
+                    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+
+                    // Get target page
+                    const page = e.currentTarget.dataset.page;
+
+                    // Update header
+                    const titles = {
+                        tracking: ['Live Tracking', 'Track garbage trucks in real-time'],
+                        history: ['Collection History', 'Trucks that passed near you - Report if not collected'],
+                        notifications: ['Notifications', 'Your alerts'],
+                        settings: ['Settings', 'Manage your preferences']
+                    };
+                    document.getElementById('page-title').textContent = titles[page][0];
+                    document.getElementById('page-subtitle').textContent = titles[page][1];
+
+                    // Show correct page
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    const targetPage = document.getElementById(`${page}-page`);
+                    if (targetPage) targetPage.classList.add('active');
+
+                    // Load data for specific pages
+                    if (page === 'history') {
+                        loadCollectionHistory();
+                    }
+                });
+            });
+        }
+
+        // Load Collection History
+        async function loadCollectionHistory() {
+            const days = document.getElementById('days-filter').value;
+            const container = document.getElementById('history-container');
+            
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:#666;">Loading...</div>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/collection-history?user_id=${currentUser.id}&limit=${days}`);
+                const data = await response.json();
+
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = data.data.map(trip => createHistoryItem(trip)).join('');
+                } else {
+                    container.innerHTML = `
+                        <div style="text-align:center;padding:60px 20px;color:#999;">
+                            <div style="font-size:64px;margin-bottom:20px;">📭</div>
+                            <h3>No Collection History</h3>
+                            <p>No garbage trucks have passed near your location in the selected period.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                container.innerHTML = `
+                    <div style="text-align:center;padding:60px 20px;color:#999;">
+                        <div style="font-size:64px;margin-bottom:20px;">⚠️</div>
+                        <h3>Error Loading History</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Create History Item HTML
+        function createHistoryItem(trip) {
+            const date = new Date(trip.start_time);
+            const formattedDate = date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                year: 'numeric' 
+            });
+            const formattedTime = date.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+
+            const statusClass = `status-${trip.status}`;
+            const distance = Math.round(trip.closest_distance_meters);
+            const alreadyReported = trip.already_reported > 0;
+
+            return `
+                <div class="history-item">
+                    <div class="history-header">
+                        <div class="truck-info">
+                            <div class="truck-icon">🚛</div>
+                            <div class="truck-details">
+                                <h3>${trip.truck_number}</h3>
+                                <p>Plate: ${trip.plate_number} | Driver: ${trip.driver_name}</p>
+                            </div>
+                        </div>
+                        <div class="distance-badge">
+                            ${distance}m away
+                        </div>
+                    </div>
+
+                    <div class="trip-info">
+                        <div class="info-item">
+                            <span>📅</span>
+                            <strong>${formattedDate}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>🕒</span>
+                            <strong>${formattedTime}</strong>
+                        </div>
+                        <div class="info-item">
+                            <span>Status:</span>
+                            <span class="status-badge ${statusClass}">${trip.status}</span>
+                        </div>
+                    </div>
+
+                    <div class="report-section">
+                        ${alreadyReported ? 
+                            '<span class="already-reported">✓ Already Reported</span>' :
+                            `<button class="report-btn" onclick="openReportModal(${trip.trip_id}, ${trip.truck_id})">
+                                ⚠️ Report Missed Collection
+                            </button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        // Open Report Modal
+        function openReportModal(tripId, truckId) {
+            selectedTrip = { tripId, truckId };
+            document.getElementById('reportModal').classList.add('active');
+            document.getElementById('reportDescription').value = '';
+            document.getElementById('reportPriority').value = 'medium';
+        }
+
+        // Close Report Modal
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+            selectedTrip = null;
+        }
+
+        // Handle Report Form Submission
+        document.getElementById('reportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const description = document.getElementById('reportDescription').value;
+            const priority = document.getElementById('reportPriority').value;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/reports/missed-collection`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_id: currentUser.id,
+                        truck_id: selectedTrip.truckId,
+                        trip_id: selectedTrip.tripId,
+                        description: description,
+                        priority: priority,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showToast('Report submitted successfully! We will investigate this matter.', 'success');
+                    closeReportModal();
+                    loadCollectionHistory(); // Reload to show "Already Reported"
+                } else {
+                    showToast('Error: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showToast('Error submitting report: ' + error.message, 'error');
+            }
+        });
+
+        // Show Toast Notification
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('reportModal').addEventListener('click', (e) => {
+            if (e.target.id === 'reportModal') {
+                closeReportModal();
+            }
+        });
+
+        function closeAlert() {
+            document.getElementById('proximity-alert').style.display = 'none';
+        }
+    </script>
+    <script src="user-dashboard.js"></script>
+    <!--<script src="../truck/truckmap.js"></script>-->
+</body>
+</html>
